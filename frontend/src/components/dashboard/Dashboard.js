@@ -18,7 +18,7 @@ import Link from "@mui/material/Link";
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import { mainListItems, secondaryListItems } from "./listItems";
+import { MainListItems, SecondaryListItems } from "./listItems";
 import Chart from "./Chart";
 import TotalAccountBalance from "./TotalAccountBalance";
 import Accounts from "./Accounts";
@@ -113,35 +113,37 @@ export default function Dashboard() {
   };
 
   const handleSignOut = async (event) => {
-    event.preventDefault();
+    if (event) event.preventDefault();
 
     try {
       const apiUrl = `${API_BASE_URL}/logout`;
-
-      //local stroge token
       const userInfo = JSON.parse(localStorage.getItem("userInfo"));
-      const accessToken = userInfo.access_token; // access_token değerini al
+      const accessToken = userInfo?.access_token;
 
-      //header object
-      const headers = {
-        Authorization: `Bearer ${accessToken}`,
-      };
-      console.log(headers.Authorization);
-
-      const response = await axios.get(apiUrl, { headers });
-
-      if (response.status === 200) {
-        localStorage.clear();
-        alertify.success("Logout succesfull.");
-        navigate("/");
+      if (accessToken) {
+        await axios.get(apiUrl, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
       }
-
-      console.log("Kullanıcı başarıyla cikis yapti:", response.data);
     } catch (error) {
-      // İstek başarısız olduğunda hata işlemlerini burada yapabilirsiniz
+      console.error("Logout request failed:", error);
+    } finally {
+      localStorage.clear();
+      alertify.success("Logged out successfully.");
+      navigate("/");
+    }
+  };
 
-      alertify.error("Logout failed.");
-      console.error("Kullanıcı cikis yaparken bir hata olustu.", error);
+  const scrollToSection = (sectionId) => {
+    if (sectionId === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const el = document.getElementById("dashboard-top");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -187,8 +189,11 @@ export default function Dashboard() {
             >
               Beko Bank
             </Typography>
-            <IconButton color="inherit">
-              <Badge badgeContent={4} color="secondary">
+            <IconButton
+              color="inherit"
+              onClick={() => alertify.message("You are signed in to Online Banking.")}
+            >
+              <Badge badgeContent={0} color="secondary">
                 <NotificationsIcon />
               </Badge>
             </IconButton>
@@ -212,9 +217,12 @@ export default function Dashboard() {
           </Toolbar>
           <Divider />
           <List component="nav">
-            {mainListItems}
+            <MainListItems
+              onNavigateSection={scrollToSection}
+              onOpenAddAccount={() => setIsFormOpen(true)}
+            />
             <Divider sx={{ my: 1 }} />
-            {secondaryListItems}
+            <SecondaryListItems onSignOut={handleSignOut} />
           </List>
         </Drawer>
         <Box
@@ -229,7 +237,7 @@ export default function Dashboard() {
             overflow: "auto",
           }}
         >
-          <Toolbar />
+          <Toolbar id="dashboard-top" />
           <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
             <Grid container spacing={3}>
               {/* Chart */}
@@ -259,7 +267,7 @@ export default function Dashboard() {
                 </Paper>
               </Grid>
               {/* Recent Orders */}
-              <Grid item xs={12}>
+              <Grid item xs={12} id="accounts">
                 <Paper sx={{ p: 2, display: "flex", flexDirection: "column" }}>
                   <Accounts />
                 </Paper>
@@ -280,7 +288,7 @@ export default function Dashboard() {
                 />
               </Grid>
             </Grid>
-            <Grid>
+            <Grid id="transactions">
               <Paper sx={{ p: 2, display: "flex", flexDirection: "column" ,marginTop: 2 }}>
                 <TransactionHistory></TransactionHistory>
               </Paper>

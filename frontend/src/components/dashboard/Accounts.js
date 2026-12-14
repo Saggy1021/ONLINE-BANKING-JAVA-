@@ -30,12 +30,14 @@ function Accounts(props) {
     props.actions.getAccounts();
   }, [props.actions]);
 
-  function dateFormatter(dateArray) {
-    const year = dateArray[0];
-    const month = dateArray[1];
-    const day = dateArray[2];
-
-    return year + " : " + month + " : " + day;
+  function dateFormatter(dateValue) {
+    if (!dateValue) return "—";
+    if (Array.isArray(dateValue)) {
+      const [year, month, day] = dateValue;
+      return `${year} : ${month} : ${day}`;
+    }
+    const d = new Date(dateValue);
+    return isNaN(d.getTime()) ? String(dateValue) : d.toLocaleDateString();
   }
 
   return (
@@ -88,8 +90,16 @@ function Accounts(props) {
                   onClose={() => setIsFormOpen(false)}
                   
                 />
-      <Link color="primary" href="#" onClick={preventDefault} sx={{ mt: 3 }}>
-        See more accounts
+      <Link
+        color="primary"
+        href="#accounts"
+        onClick={(e) => {
+          e.preventDefault();
+          props.actions.getAccounts();
+        }}
+        sx={{ mt: 3 }}
+      >
+        Refresh accounts
       </Link>
     </React.Fragment>
   );

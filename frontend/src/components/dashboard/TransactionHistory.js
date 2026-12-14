@@ -13,29 +13,18 @@ import * as accountActions from "../../redux/actions/accountActions";
 
 function TransactionHistory(props) {
   const [showAllAccounts, setShowAllAccounts] = useState(false);
-  useEffect(() => {}, [props.transactHistory]);
+  useEffect(() => {
+    props.getTransactionHistory();
+  }, [props.getTransactionHistory]);
 
-  function dateFormatter(dateArray) {
-    const year = dateArray[0];
-    const month = dateArray[1];
-    const day = dateArray[2];
-    const hour = dateArray[3];
-    const minute = dateArray[4];
-    const second = dateArray[5];
-
-    return (
-      year +
-      " : " +
-      month +
-      " : " +
-      day +
-      " " +
-      hour +
-      ":" +
-      minute +
-      ":" +
-      second
-    );
+  function dateFormatter(dateValue) {
+    if (!dateValue) return "—";
+    if (Array.isArray(dateValue)) {
+      const [year, month, day, hour = 0, minute = 0, second = 0] = dateValue;
+      return `${year} : ${month} : ${day} ${hour}:${minute}:${second}`;
+    }
+    const d = new Date(dateValue);
+    return isNaN(d.getTime()) ? String(dateValue) : d.toLocaleString();
   }
 
   return (

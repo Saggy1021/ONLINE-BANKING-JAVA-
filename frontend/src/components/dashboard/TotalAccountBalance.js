@@ -34,7 +34,15 @@ function TotalAccountBalance(props) {
         on {currentDate}
       </Typography>
       <div>
-        <Link color="primary" href="#" onClick={preventDefault}>
+        <Link
+          color="primary"
+          href="#accounts"
+          onClick={(e) => {
+            e.preventDefault();
+            props.actions.getTotalBalance();
+            document.getElementById("accounts")?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
           View balance
         </Link>
       </div>

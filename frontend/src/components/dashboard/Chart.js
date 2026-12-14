@@ -36,9 +36,14 @@ function Chart(props) {
     processData();
   }, [props.transactHistory]);
 
-  function dateFormatter(dateArray) {
-    const [year, month, day] = dateArray;
-    return `${month}-${day}`;
+  function dateFormatter(dateValue) {
+    if (!dateValue) return "";
+    if (Array.isArray(dateValue)) {
+      const [, month, day] = dateValue;
+      return `${month}-${day}`;
+    }
+    const d = new Date(dateValue);
+    return isNaN(d.getTime()) ? String(dateValue) : `${d.getMonth() + 1}-${d.getDate()}`;
   }
 
   function calculateTotalAmount(item) {
