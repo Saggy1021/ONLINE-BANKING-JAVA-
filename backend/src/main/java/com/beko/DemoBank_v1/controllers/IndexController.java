@@ -18,8 +18,11 @@ public class IndexController {
     private UserRepository userRepository;
 
     @GetMapping("/")
-    public String getIndex(){
-        return "Merhaba, Spring Boot JSON örnegi!";
+    public ResponseEntity<Map<String, String>> getIndex(){
+        Map<String, String> status = new HashMap<>();
+        status.put("status", "running");
+        status.put("service", "Online Banking API");
+        return ResponseEntity.ok(status);
     }
 
     @GetMapping("/verify")
